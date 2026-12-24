@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عيد الترانزستور</title>
+<meta name="description" content="لعبة من مرحلتين بالعربية والإنكليزية ليوم الترانزستور: محاكاة مبسطة لأول ترانزستور تلامسي، ثم تصميم مضخم صوت وسماع نتيجته.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#0f4a45;--card:#fff8e7;--ink:#17302d;--copper:#c96f2b;--pink:#f4a8d8}
+*{box-sizing:inherit}
+body{margin:0;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);background:var(--bg) radial-gradient(#ffffff22 2px,transparent 2px) 0 0/24px 24px;color:var(--ink);font:500 17px/1.6 'Baloo Bhaijaan 2',Tahoma,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+header{color:#fff8e7;text-align:center}
+h1{margin:4px;font-size:2.4rem;font-weight:800;color:var(--pink)}
+h2{margin:0 0 8px;color:var(--copper);font-size:1.3rem}
+section{background:var(--card);border-radius:22px;padding:18px;margin-top:18px;box-shadow:0 8px 0 #0006}
+label{display:block;margin-top:10px}
+input,select{width:100%;accent-color:var(--copper);font:inherit}
+select{padding:4px 10px;border-radius:10px;border:2px solid var(--copper);background:#fff;color:var(--ink)}
+button{font:800 1rem 'Baloo Bhaijaan 2',Tahoma,sans-serif;padding:8px 24px;border:0;border-radius:30px;background:var(--copper);color:#fff;cursor:pointer;margin-top:12px;box-shadow:0 4px 0 #0005}
+svg,canvas{width:100%;display:block;margin-top:12px;direction:ltr;background:#17302d;border-radius:14px;color:#fff8e7}
+.msg{font-weight:800;min-height:3.2em;padding:8px 12px;border-radius:12px;background:#f1e4c3}
+.win{background:#b9efc4}
+#anote{display:block;margin-top:6px;color:#c96f2b;font-weight:800;min-height:1.2em}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <button id="lang" type="button" lang="en">English</button>
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+</header>
+
+<section>
+<h2 data-t="h1"></h2>
+<label><span data-t="mat"></span>
+  <select id="mat">
+    <option value="0" data-t="glass"></option>
+    <option value="1" data-t="cu"></option>
+    <option value="2" data-t="ge"></option>
+  </select>
+</label>
+<label><span data-t="gap"></span> <b id="gv" dir="ltr"></b>
+  <input id="gap" type="range" min="0.02" max="1" step="0.01" value="0.8">
+</label>
+<label><span data-t="ve"></span> <b id="ev" dir="ltr"></b>
+  <input id="ve" type="range" min="-2" max="2" step="0.1" value="0">
+</label>
+<label><span data-t="vc"></span> <b id="cv" dir="ltr"></b>
+  <input id="vc" type="range" min="-50" max="50" value="0">
+</label>
+<svg viewBox="0 0 300 150" role="img" aria-label="Point-contact transistor">
+  <rect id="xt" x="40" y="90" width="220" height="40" rx="5"/>
+  <path id="pe" fill="none" stroke="#ffc83d" stroke-width="6"/>
+  <path id="pc" fill="none" stroke="#ffc83d" stroke-width="6"/>
+  <g id="holes" fill="#f4a8d8"></g>
+  <g fill="currentColor"><text x="52" y="22">E</text><text x="238" y="22">C</text><text x="145" y="146">B</text></g>
+</svg>
+<button id="test" type="button" data-t="test"></button>
+<p class="msg" id="m1" aria-live="polite"></p>
+<small data-t="note"></small>
+</section>
+
+<section>
+<h2 data-t="h2"></h2>
+<p data-t="goal"></p>
+<svg viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Amplifier circuit">
+  <path d="M40 25H280M150 25v15M150 80v20l-30 20M120 110v40M120 140l30 20v25H40M70 130H50M70 25v35M70 100v30h50M20 130h20"/>
+  <rect x="140" y="40" width="20" height="40" stroke="#ffc83d"/>
+  <rect x="60" y="60" width="20" height="40" stroke="#ffc83d"/>
+  <path d="M140 154l10 6-11 2"/>
+  <circle cx="130" cy="130" r="32"/>
+  <circle cx="16" cy="130" r="10" stroke="#f4a8d8"/>
+  <path d="M280 25v60M280 95v90H150M150 100h70"/>
+  <g id="batg"><path d="M265 85h30M272 95h16"/></g>
+  <g fill="currentColor" stroke="none" font-size="12">
+    <text x="166" y="64">R_C</text><text x="32" y="84">R_B</text>
+    <text x="298" y="90">9V</text><text x="225" y="104">OUT</text>
+    <text id="cin" x="30" y="120">?</text>
+  </g>
+</svg>
+<label><span data-t="in"></span>
+  <select id="in">
+    <option value="w" data-t="wire"></option>
+    <option value="c" data-t="cap"></option>
+  </select>
+</label>
+<label><span data-t="rb"></span>
+  <select id="rb" dir="ltr">
+    <option value="1000">1 kΩ</option>
+    <option value="10000000">10 MΩ</option>
+    <option value="470000">470 kΩ</option>
+  </select>
+</label>
+<label><span data-t="rc"></span>
+  <select id="rc" dir="ltr">
+    <option value="10">10 Ω</option>
+    <option value="1000000">1 MΩ</option>
+    <option value="2200">2.2 kΩ</option>
+  </select>
+</label>
+<label><span data-t="bat"></span>
+  <select id="bat">
+    <option value="-1" data-t="neg"></option>
+    <option value="1" data-t="pos"></option>
+  </select>
+</label>
+<button id="run" type="button" data-t="run"></button>
+<canvas id="sc" width="600" height="180" aria-label="Input and output waveforms"></canvas>
+<p class="msg" id="m2" aria-live="polite"></p>
+<small id="anote" aria-live="polite"></small>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const T = {
+  title:['عيد الترانزستور 🎉','Happy Transistor Day 🎉'],
+  intro:['ديسمبر 1947، مختبرات بل: أعد اختراع الترانزستور ثم اجعله يكبّر الصوت.','December 1947, Bell Labs: reinvent the transistor, then make it amplify sound.'],
+  h1:['المرحلة 1: أول ترانزستور','Stage 1: the first transistor'],
+  h2:['المرحلة 2: صمّم المضخم','Stage 2: design the amplifier'],
+  mat:['مادة البلورة','Crystal material'],
+  glass:['زجاج','Glass'],
+  cu:['نحاس','Copper'],
+  ge:['جرمانيوم من النوع N','N-type germanium'],
+  gap:['المسافة بين رأسي الذهب:','Gap between gold contacts:'],
+  ve:['جهد الباعث:','Emitter voltage:'],
+  vc:['جهد المجمّع:','Collector voltage:'],
+  note:['محاكاة مبسطة: أرقام التكبير وحدود الفوز قواعد للعبة وليست قياسات تاريخية.','Simplified: the gain figures and winning limits are game rules, not historical measurements.'],
+  goal:['ترانزستور NPN ومعامل التيار β = 100. المطلوب صوت قوي دون تشويه.','An NPN transistor with β = 100. Get a loud, clean sound.'],
+  in:['وصل الميكروفون عبر','Connect the microphone with a'],
+  wire:['سلك','Wire'],
+  cap:['مكثف','Capacitor'],
+  rb:['مقاومة القاعدة R_B','Base resistor R_B'],
+  rc:['مقاومة المجمّع R_C','Collector resistor R_C'],
+  bat:['البطارية','Battery'],
+  neg:['القطب السالب في الأعلى','Negative terminal on top'],
+  pos:['القطب الموجب في الأعلى','Positive terminal on top'],
+  run:['▶ شغّل الدارة','▶ Run circuit'],
+  a:['الزجاج عازل ولا يمرر تياراً.','Glass is an insulator. No current flows.'],
+  b:['النحاس موصل ولا يمكن التحكم بتياره هكذا. تحتاج إلى نصف ناقل.','Copper just conducts. You need a semiconductor.'],
+  c:['الباعث لا يحقن فجوات. اجعل جهده موجباً.','The emitter injects no holes. Make its voltage positive.'],
+  d:['تيار الباعث كبير وقد يتلف التلامس.','Too much emitter current may damage the contact.'],
+  e:['المجمّع يحتاج إلى جهد سالب قوي ليجمع الفجوات.','The collector needs a strong negative voltage to gather holes.'],
+  f:['الفجوات تضيع، فقرّب الرأسين. التكبير','Holes get lost; move the contacts closer. Gain'],
+  g:['وُلد الترانزستور! التكبير','The transistor is born! Gain'],
+  start:['اختر القطع ثم شغّل الدارة. الخط الرفيع دخل والعريض خرج.','Pick the parts, then run. Thin line is input, thick is output.'],
+  rev:['البطارية معكوسة. لا صوت.','The battery is reversed. No sound.'],
+  short:['السلك يسحب تيار القاعدة إلى الميكروفون فينقطع الترانزستور.','The wire drains the base current into the mic, so the transistor cuts off.'],
+  sat:['الترانزستور مشبع والصوت مشوّه. ارفع R_B أولاً.','Saturated and distorted. Raise R_B first.'],
+  weak:['التكبير ضعيف لأن R_C صغيرة جداً. كبّرها.','Very weak gain: R_C is too small. Increase it.'],
+  cut:['قريب من القطع: تيار القاعدة صغير جداً. صغّر R_B.','Near cutoff: the base current is too small. Lower R_B.'],
+  win:['أحسنت! صوت قوي ونقي 🎶 التكبير','Well done! Loud and clean 🎶 Gain'],
+  noaudio:['تعذّر تشغيل الصوت في هذا المتصفح.','Audio playback unavailable in this browser.'],
+  test:['⚡ اختبر الترانزستور','⚡ Test the transistor'],
+  press:['اضبط المادة والقيم ثم اضغط «اختبر».','Set the material and values, then press Test.'],
+  hot:['تيار كبير جداً (مئات الميلي أمبير) وقد يحترق الترانزستور. كبّر المقاومتين.','Far too much current (hundreds of mA): the transistor may burn out. Use larger resistors.']
+};
+
+let L = 0, r1, r2 = ['start'], ph = 0, gain = 0, ac = null, src = null, rafId = 0;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const say  = (el, [k, n], win) => {
+  $(el).textContent = T[k][L] + (n ? ' ×' + n : '');
+  $(el).className = 'msg' + (win ? ' win' : '');
+};
+const show = () => { say('m1', r1, gain >= 15); say('m2', r2, r2[0] === 'win'); };
+
+function sim(reset) {
+  const m = +$('mat').value, g = +$('gap').value,
+        e = +$('ve').value,  c = +$('vc').value;
+
+  $('gv').textContent = g.toFixed(2) + ' mm';
+  $('ev').textContent = e + ' V';
+  $('cv').textContent = c + ' V';
+  $('xt').setAttribute('fill', ['#bfe3ea','#c87941','#8d949c'][m]);
+  $('pe').setAttribute('d', `M70 15L${146 - g * 60} 90`);
+  $('pc').setAttribute('d', `M230 15L${154 + g * 60} 90`);
+
+  gain = 0;
+  const k = m === 0 ? 'a' : m === 1 ? 'b' : e <= 0 ? 'c' : e > 1 ? 'd' : c > -10 ? 'e' : '';
+  if (k) r1 = [k];
+  else {
+    gain = 1 + 17 * Math.max(0, Math.min(1, (0.4 - g) / 0.35));
+    r1 = [gain >= 15 ? 'g' : 'f', gain.toFixed(0)];
+  }
+  if (reset) { gain = 0; r1 = ['press']; }
+  show();
+}
+
+function lang() {
+  const h = document.documentElement;
+  h.lang = L ? 'en' : 'ar';
+  h.dir  = L ? 'ltr' : 'rtl';
+  document.querySelectorAll('[data-t]').forEach(x => x.textContent = T[x.dataset.t][L]);
+  $('lang').textContent = L ? 'العربية' : 'English';
+  $('lang').lang = L ? 'ar' : 'en';
+  document.title = L ? 'Happy Transistor Day' : 'عيد الترانزستور';
+  if ($('anote').textContent) $('anote').textContent = T.noaudio[L];
+  show();
+}
+$('lang').onclick = () => { L = 1 - L; lang(); };
+
+['mat','gap','ve','vc'].forEach(i => $(i).oninput = () => sim(true));
+$('test').onclick = () => sim(false);
+
+const inSym = () => $('cin').textContent = $('in').value === 'c' ? '┤├' : '───';
+$('in').onchange = inSym;
+
+const batFlip = () => $('batg').setAttribute('transform',
+  $('bat').value < 0 ? 'translate(0,180) scale(1,-1)' : '');
+$('bat').onchange = batFlip;
+
+$('run').onclick = () => {
+  const rb = +$('rb').value, rc = +$('rc').value;
+
+  // I_C = smaller of what the base can drive (β·I_B = 830/R_B) and what R_C allows (8.8/R_C)
+  const v = 9 - Math.min(830 / rb, 8.8 / rc) * rc;
+  const a = (9 - v) / 0.026;            // voltage gain ≈ R_C / r_e, r_e = 26 mV / I_C
+
+  let out = () => 0;
+  if ($('bat').value < 0)         r2 = ['rev'];
+  else if ($('in').value === 'w') r2 = ['short'];
+  else {
+    out = x => (Math.max(.2, Math.min(9, v - a * x * .01)) - v) / 4;
+    r2 = rc < 100 && rb < 10000 ? ['hot']
+       : v < 1.5                ? ['sat']
+       : a < 20                 ? (rb >= 1000000 ? ['cut'] : ['weak'])
+       :                          ['win', a.toFixed(0)];
+  }
+  inSym(); batFlip(); show();
+
+  const k = $('sc').getContext('2d');
+  k.clearRect(0, 0, 600, 180);
+  [[x => x * .08, 2, '#fff8e7'], [out, 5, '#f4a8d8']].forEach(([f, w, col]) => {
+    k.lineWidth = w; k.strokeStyle = col; k.beginPath();
+    for (let i = 0; i <= 600; i++) k.lineTo(i, 90 - f(Math.sin(i / 30)) * 70);
+    k.stroke();
+  });
+
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+    const n = ac.sampleRate * .9 | 0;
+    const b = ac.createBuffer(1, n, ac.sampleRate);
+    const d = b.getChannelData(0);
+    let phase = 0;
+    for (let i = 0; i < n; i++) {
+      const f = [523, 659, 784][Math.min(2, (i / n * 3) | 0)];
+      phase += 2 * Math.PI * f / ac.sampleRate;
+      d[i] = out(Math.sin(phase)) * .8;
+    }
+    if (src) { try { src.stop(); } catch (_) {} }
+    src = ac.createBufferSource();
+    src.buffer = b;
+    src.connect(ac.destination);
+    src.start();
+    $('anote').textContent = '';
+  } catch (e) {
+    $('anote').textContent = T.noaudio[L];
+    console.warn('Audio unavailable', e);
+  }
+};
+
+function holes() {
+  let h = '';
+  const g = +$('gap').value;
+  if (gain) {
+    for (let i = 0; i < Math.round(gain / 2) + 1; i++) {
+      const p = (ph + i / 10) % 1;
+      h += `<circle cx="${146 - g * 60 + p * (8 + g * 120)}" cy="${93 + Math.sin(p * Math.PI) * 14}" r="3.5"/>`;
+    }
+  }
+  $('holes').innerHTML = h;
+  ph += .008;
+  rafId = requestAnimationFrame(holes);
+}
+const startHoles = () => { if (!rafId && !reduced) holes(); };
+const stopHoles  = () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } };
+document.addEventListener('visibilitychange', () => document.hidden ? stopHoles() : startHoles());
+
+sim(true); inSym(); batFlip(); lang(); startHoles();
+</script>
+</body>
+</html>
