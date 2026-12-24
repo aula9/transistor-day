@@ -3,16 +3,23 @@
 //  Transistor + LED + active buzzer + SSD1306 OLED
 // ------------------------------------------------------------
 //  GP15 drives the 2N2222 base through a 1 kΩ resistor.
-//  The transistor switches 5 V (VBUS) through the LED and
-//  the active buzzer to ground. A short pulse is a dot,
-//  three times longer is a dash.
+//  The transistor switches 5 V (VBUS) through the LED to ground.
+//  A short pulse is a dot, three times longer is a dash.
+//
+//  The buzzer has its own pin, GP16, so the code can pulse it:
+//  it only TICKS once at the start of each symbol and then goes
+//  quiet, instead of droning on for the whole symbol.
+//
+//  The slide switch is read as an INPUT (GP17, internal pull-up):
+//  closed = pin pulled to GND = muted, so the code simply skips
+//  the tick while the LED keeps blinking.
 //
 //  Wiring:
 //    GP15        -> 1 kΩ -> transistor base B
-//    emitter E   -> GND
+//    emitter E   -> GND.1
 //    VBUS (5V)   -> 220 Ω -> LED anode; LED cathode -> collector C
-//    VBUS (5V)   -> slide switch -> buzzer (+); buzzer (-) -> collector C
-//    flyback diode across the buzzer: cathode to 5V, anode to C
+//    GP16        -> buzzer (+);  buzzer (-) -> GND.3
+//    GP17        -> slide switch 2 (common); switch 1 -> GND.4
 //    OLED (I2C): GP4 = SDA, GP5 = SCL, VCC = 3V3, GND
 //
 //  Build with the Earle Philhower "arduino-pico" core (or the
@@ -29,7 +36,10 @@
 Adafruit_SSD1306 display(128, 64, &Wire, -1);
 
 const int BASE = 15;
+const int BUZZ = 16;        // buzzer, pulsed with a short tick
+const int MUTE = 17;        // slide switch to GND: LOW = muted
 const int T = 200;          // dot length in ms
+const int BEEP = 60;        // length of one short tick from the buzzer
 
 // ---------- Morse table: A-Z and 0-9 ----------
 const char* morseFor(char c) {
@@ -152,8 +162,20 @@ void sendMorse(const String& word) {
 
     for (int s = 0; s < n; s++) {
       drawScreen(word, i, code, s);          // highlight the symbol we send now
-      digitalWrite(BASE, HIGH);
-      delay(code[s] == '.' ? T : 3 * T);     // dot = T, dash = 3T
+
+      int dur = (code[s] == '.' ? T : 3 * T); // dot = T, dash = 3T
+      int tick = min(BEEP, dur);              // never longer than the symbol
+
+      digitalWrite(BASE, HIGH);              // LED: lit for the whole symbol
+      if (digitalRead(MUTE) == HIGH) {        // switch open = sound on
+        tone(BUZZ, 2200);                    // a short high "tick"
+        delay(tick);
+        noTone(BUZZ);                        // then silence for the rest
+        delay(dur - tick);                   // rest of the symbol, LED only
+      } else {
+        delay(dur);                          // muted: LED only, no sound
+      }
+
       digitalWrite(BASE, LOW);
       if (s < n - 1) delay(T);               // gap between symbols
     }
@@ -180,6 +202,9 @@ String sanitize(const String& in) {
 void setup() {
   pinMode(BASE, OUTPUT);
   digitalWrite(BASE, LOW);
+  pinMode(BUZZ, OUTPUT);          // buzzer pin: pulsed, not left on
+  digitalWrite(BUZZ, LOW);
+  pinMode(MUTE, INPUT_PULLUP);    // slide switch to GND: LOW = muted
   Serial.begin(115200);
 
   // explicit I2C pins for the Pico (GP4 = SDA, GP5 = SCL)
